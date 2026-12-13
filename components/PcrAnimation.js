@@ -22,6 +22,16 @@ const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+function Icon({ d, fill = false }) {
+  return (
+    <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"
+      fill={fill ? "currentColor" : "none"} stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
 export default function PcrAnimation({ cycles, primers, seqLength, seq, onCompleted }) {
   const [view, setView] = useState("3d");
   const shown = useMemo(() => displaySequence(seq), [seq]);
@@ -113,8 +123,8 @@ export default function PcrAnimation({ cycles, primers, seqLength, seq, onComple
   };
 
   return (
-    <div className="card">
-      <h2>3. Animation des cycles</h2>
+    <div className="card card-anim">
+      <h2><span className="step-no">3</span>Animation des cycles</h2>
 
       <div className="phase-tabs">
         {PHASES.map((p, i) => (
@@ -124,6 +134,7 @@ export default function PcrAnimation({ cycles, primers, seqLength, seq, onComple
           >
             <strong>{p.label}</strong>
             <span>{Math.round(p.temp(ta))} °C</span>
+            <i className="fill" style={{ width: `${finished || i < phaseIdx ? 100 : i === phaseIdx ? t * 100 : 0}%` }} />
           </div>
         ))}
       </div>
@@ -157,9 +168,9 @@ export default function PcrAnimation({ cycles, primers, seqLength, seq, onComple
             />
           </div>
           <div className="legend">
-            <span><i style={{ background: "#8fa3cf" }} />Brins matrices</span>
-            <span><i style={{ background: "#1fb87a" }} />Amorce directe + brin copié</span>
-            <span><i style={{ background: "#f08a2c" }} />Amorce inverse + brin copié</span>
+            <span><i style={{ background: "#8b95ff" }} />Brins matrices</span>
+            <span><i style={{ background: "#19d494" }} />Amorce directe + brin copié</span>
+            <span><i style={{ background: "#ff7a5c" }} />Amorce inverse + brin copié</span>
             <span><i style={{ background: "#3a6bff" }} />Taq polymérase</span>
             <span><i style={{ background: "#ef5b5b" }} />A</span>
             <span><i style={{ background: "#4f8cff" }} />T</span>
@@ -260,25 +271,38 @@ export default function PcrAnimation({ cycles, primers, seqLength, seq, onComple
       </svg>
 
       <div className="controls">
-        <button onClick={() => goto(Number.isInteger(pos) ? pos - 1 : Math.floor(pos))} aria-label="Étape précédente">
-          ◀ Précédent
+        <button onClick={() => goto(Number.isInteger(pos) ? pos - 1 : Math.floor(pos))} aria-label="Étape précédente" title="Précédent">
+          <Icon d="M19 20L9 12l10-8v16zM5 4v16" fill />
+          <span className="lbl">Précédent</span>
         </button>
         <button
-          className="primary"
+          className="btn primary"
+          aria-label={playing ? "Pause" : finished ? "Rejouer" : "Lecture"}
           onClick={() => {
             if (finished) setPos(0);
             setPlaying((p) => !p);
           }}
         >
-          {playing ? "⏸ Pause" : finished ? "↻ Rejouer" : "▶ Lecture"}
+          {playing ? (
+            <Icon d="M7 4h3v16H7zM14 4h3v16h-3z" fill />
+          ) : finished ? (
+            <Icon d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />
+          ) : (
+            <Icon d="M7 4l13 8-13 8z" fill />
+          )}
+          <span className="lbl">{playing ? "Pause" : finished ? "Rejouer" : "Lecture"}</span>
         </button>
-        <button onClick={() => goto(Math.floor(pos + 1e-9) + 1)} aria-label="Étape suivante">
-          Suivant ▶
+        <button onClick={() => goto(Math.floor(pos + 1e-9) + 1)} aria-label="Étape suivante" title="Suivant">
+          <span className="lbl">Suivant</span>
+          <Icon d="M5 4l10 8-10 8V4zM19 4v16" fill />
         </button>
-        <button onClick={() => goto(0)}>Réinitialiser</button>
+        <button onClick={() => goto(0)} aria-label="Réinitialiser" title="Réinitialiser">
+          <Icon d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />
+          <span className="lbl">Réinitialiser</span>
+        </button>
         <label className="speed">
-          Vitesse
-          <select value={speed} onChange={(ev) => setSpeed(Number(ev.target.value))}>
+          <span className="lbl">Vitesse</span>
+          <select value={speed} onChange={(ev) => setSpeed(Number(ev.target.value))} aria-label="Vitesse">
             <option value={0.5}>×0,5</option>
             <option value={1}>×1</option>
             <option value={2}>×2</option>

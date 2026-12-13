@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import PcrAnimation from "./PcrAnimation";
+import { Reveal, CountUp, useTween } from "./ui";
 import {
   parseSequence,
   gcContent,
@@ -34,52 +35,66 @@ export default function Simulator() {
 
   const eff = effPct / 100;
   const result = copiesAfter(done, n0, eff);
+  const shownTotal = useTween(result.total, 700);
 
   return (
     <>
-      <section className="card">
-        <h2>1. Séquence d&apos;ADN</h2>
+      <Reveal className="card">
+        <h2><span className="step-no">1</span>Séquence d&apos;ADN</h2>
         <textarea
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           spellCheck={false}
           rows={5}
+          inputMode="text"
+          autoCapitalize="characters"
+          autoCorrect="off"
           aria-label="Séquence d'ADN"
           aria-invalid={!parsed.ok}
           placeholder="Collez une séquence (A, T, G, C) — le format FASTA est accepté"
         />
         <div className="row">
-          <button onClick={() => setRaw(EXAMPLE)}>Exemple (GFP)</button>
-          <button onClick={() => setRaw("")}>Effacer</button>
+          <button className="btn soft" onClick={() => setRaw(EXAMPLE)}>Exemple (GFP)</button>
+          <button className="btn ghost" onClick={() => setRaw("")}>Effacer</button>
         </div>
         {!parsed.ok && raw.trim() !== "" && <p className="error">⚠ {parsed.error}</p>}
         {!parsed.ok && raw.trim() === "" && <p className="hint">{parsed.error}</p>}
-        {parsed.ok && <p className="ok">✓ Séquence valide</p>}
-      </section>
+        {parsed.ok && <p className="ok" aria-live="polite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="tick" d="M5 12.5l4.5 4.5L19 7" /></svg> Séquence valide · {parsed.seq.length} pb</p>}
+      </Reveal>
 
       {analysis && (
         <>
-          <section className="card">
-            <h2>2. Analyse et amorces</h2>
+          <Reveal className="card">
+            <h2><span className="step-no">2</span>Analyse et amorces</h2>
             <div className="stats">
               <div className="stat">
                 <span>Longueur</span>
-                <strong>{analysis.length} pb</strong>
+                <strong><CountUp value={analysis.length} suffix=" pb" /></strong>
               </div>
               <div className="stat">
                 <span>%GC</span>
-                <strong>{analysis.gc.toFixed(1)} %</strong>
+                <strong><CountUp value={analysis.gc} decimals={1} suffix=" %" /></strong>
               </div>
               <div className="stat">
                 <span>Tm du produit</span>
                 <strong>
-                  {(81.5 + 0.41 * analysis.gc - 675 / analysis.length).toFixed(1)} °C
+                  <CountUp value={81.5 + 0.41 * analysis.gc - 675 / analysis.length} decimals={1} suffix=" °C" />
                 </strong>
               </div>
               <div className="stat">
                 <span>T° d&apos;hybridation</span>
-                <strong>{analysis.primers.annealingTemp.toFixed(1)} °C</strong>
+                <strong><CountUp value={analysis.primers.annealingTemp} decimals={1} suffix=" °C" /></strong>
               </div>
+            </div>
+
+            <div className="primer-cards">
+              {[["Directe", "fwd", analysis.primers.forward], ["Inverse", "rev", analysis.primers.reverse]].map(([name, k, p]) => (
+                <div key={k} className={`primer-card ${k}`}>
+                  <div className="pc-head"><span className={`dot ${k}`} /> Amorce {name.toLowerCase()}<em>5&apos; → 3&apos;</em></div>
+                  <div className="mono pc-seq">{p.seq}</div>
+                  <div className="pc-meta"><span>{p.length} nt</span><span>{p.gc.toFixed(0)} % GC</span><span>Tm {p.tm.toFixed(1)} °C</span></div>
+                </div>
+              ))}
             </div>
 
             <div className="table-wrap">
@@ -166,7 +181,7 @@ export default function Simulator() {
                 />
               </label>
             </div>
-          </section>
+          </Reveal>
 
           <PcrAnimation
             cycles={cycles}
@@ -176,12 +191,12 @@ export default function Simulator() {
             onCompleted={setDone}
           />
 
-          <section className="card">
-            <h2>4. Nombre théorique de copies</h2>
+          <Reveal className="card">
+            <h2><span className="step-no">4</span>Nombre théorique de copies</h2>
             <div className="stats">
               <div className="stat big">
                 <span>Après {done} cycle{done > 1 ? "s" : ""}</span>
-                <strong>{formatNumber(result.total)}</strong>
+                <strong className="num">{formatNumber(shownTotal)}</strong>
               </div>
               <div className="stat">
                 <span>Formule</span>
@@ -203,7 +218,7 @@ export default function Simulator() {
                 qu&apos;au 3<sup>e</sup> cycle : 2<sup>n</sup> − 2n copies par molécule initiale.
               </p>
             )}
-          </section>
+          </Reveal>
         </>
       )}
     </>

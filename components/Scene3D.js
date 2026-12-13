@@ -9,9 +9,9 @@ const DX = 0.42; // espacement entre paires de bases
 const SEP = 2.6; // demi-écart entre les deux duplex séparés
 const BASE_COLOR = { A: "#ef5b5b", T: "#4f8cff", G: "#f2c230", C: "#a070ff" };
 const COMP = { A: "T", T: "A", G: "C", C: "G" };
-const BACKBONE = "#8fa3cf";
-const FWD = "#1fb87a";
-const REV = "#f08a2c";
+const BACKBONE = "#8b95ff";
+const FWD = "#19d494";
+const REV = "#ff7a5c";
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => {
