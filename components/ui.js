@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "./I18nProvider";
 
 /** Apparition douce au défilement. */
 export function Reveal({ children, as: Tag = "section", className = "", delay = 0, ...rest }) {
@@ -74,9 +75,10 @@ export function useTween(target, duration = 650) {
 
 export function CountUp({ value, decimals = 0, suffix = "" }) {
   const v = useTween(value);
+  const { t } = useI18n();
   return (
     <span>
-      {v.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+      {v.toLocaleString(t.numberLocale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
       {suffix}
     </span>
   );
